@@ -108,6 +108,24 @@ curl -X DELETE "https://your-server/api/v1/models/c_order/1000012" \
 
 ---
 
+## 關於記錄 ID
+
+大多數資料表使用數字 ID（例如 `1000012`）作為主鍵，但有些**關聯表**（兩張表的中間表）本身沒有數字 ID，只有 UUID。這類資料表在查詢單筆或操作時，需要改用 UUID：
+
+```bash
+# 一般資料表：用數字 ID
+GET /api/v1/models/c_order/1000012
+
+# 關聯表：用 UUID
+GET /api/v1/models/ad_user_roles/a1b2c3d4-e5f6-7890-abcd-ef1234567890
+```
+
+:::tip 如何取得 UUID？
+查詢清單時，回應的每筆記錄都會包含 `uid` 欄位，這就是該筆記錄的 UUID。
+:::
+
+---
+
 ## 執行單據動作（Document Action）
 
 對單據執行過帳、確認、作廢等動作：
@@ -124,6 +142,12 @@ curl -X POST "https://your-server/api/v1/models/c_order/1000012" \
     "doc-action": "CO"
   }'
 ```
+
+:::info 這不只是改欄位
+`doc-action` 會觸發 iDempiere 完整的單據處理流程（等同於在 UI 按下按鈕），包括業務邏輯、會計分錄、庫存異動等。
+
+如果該單據類型有設定 **Workflow 審核流程**，呼叫後單據狀態會先變成 `IP`（In Progress）並等待審核，**不會直接完成**。審核通過後才會變成 `CO`。
+:::
 
 常用的 `doc-action` 值：
 
